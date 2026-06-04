@@ -337,9 +337,9 @@ if opts[:numbering]
   # Now see whether to start chapters and verses as H5 or H6 
   if opts[:newline]
     # Extract the contents of the 'versenum' class (which should just be numbers, but we're not going to be strict)
-    passage.gsub!(%r{<sup\sclass="[^"]*?versenum[^"]*?">\s*?(\d+-?\d?)\s*?</sup>}, "\n###### \\1 ")
+    passage.gsub!(%r{<sup\sclass="[^"]*?versenum[^"]*?">\s*?(\d+-?\d?)\s*?</sup>}, "\n###### \\1 \n")
     # verse number '1' seems to be omitted if start of a new chapter, and the chapter number is given.
-    passage.gsub!(%r{<span class="[^"]*?chapternum[^"]*?">\s*?(\d+)\s*?</span>}, "\n##### Chapter \\1\n###### 1 ")
+    passage.gsub!(%r{<span class="[^"]*?chapternum[^"]*?">\s*?(\d+)\s*?</span>}, "\n###### 1 \n")
   else
     # Extract the contents of the 'versenum' class (either numbers or number range (for MSG))
     passage.gsub!(%r{<sup\sclass="[^"]*?versenum[^"]*?">\s*?(\d+-?\d?)\s*?</sup>}, "\\1 ")
@@ -427,8 +427,7 @@ hc = {}
 ('A'..'ZZ').each_with_index { |w, i| hc[i + 1] = w }
 
 # Finally, prepare the output
-output_text = "# #{full_ref} (#{version})\n"
-output_text += "#{passage}\n\n"
+output_text = "#{passage}\n\n"
 if number_footnotes.positive? && opts[:footnotes]
   output_text += "### Footnotes\n"
   i = 1
