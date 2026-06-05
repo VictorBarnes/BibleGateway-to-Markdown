@@ -18,6 +18,7 @@
 # - footnotes
 # - cross-refs
 # - copyright info
+# - paragraph break markers
 #
 # The output also gets copied to the clipboard.
 # When the 'Lord' is shown with small caps (in OT), it's output as 'LORD'.
@@ -125,6 +126,10 @@ opt_parser = OptionParser.new do |o|
   opts[:version] = DEFAULT_VERSION
   o.on('-v', '--version VERSION', 'Select Bible version to lookup (default:' + DEFAULT_VERSION + ')') do |v|
     opts[:version] = v
+  end
+  opts[:paragraphs] = false
+  o.on('-p', '--paragraphs', 'Insert paragraph break markers <span class="pb"></span>') do
+    opts[:paragraphs] = true
   end
   o.separator 'Code from https://github.com/jgclark/BibleGateway-to-Markdown/'
 end
@@ -351,8 +356,12 @@ else
   passage.gsub!(%r{<span class="[^"]*?chapternum[^"]*?">.*?</span>}, '')
 end
 
-# Modify various things to their markdown equivalent
-passage.gsub!(/<p.*?>/, "\n") # needs double quotes otherwise it doesn't turn this into newline
+# Modify various things to their markdown equivalent. Note newline, \n, needs double quotes to work
+if opts[:paragraphs]
+  passage.gsub!(/<p.*?>/, "\n\nPARAGRAPH_BREAK_PLACEHOLDER\n")
+else
+  passage.gsub!(/<p.*?>/, "\n")
+end
 passage.gsub!(%r{</p>}, '')
 # If we have editorial headers (which come from <h3> elements) then only output if we want them
 if opts[:headers]
@@ -394,7 +403,10 @@ passage.gsub!(%r{\s*</div>}, '')
 # take out all <span> and </span> elements (needs to come after chapternum spans)
 passage.gsub!(/<span .*?>/, '')
 passage.gsub!(%r{</span>}, '')
-passage = passage.strip # remove leading or trailing whitespace removed
+# Restore paragraph break markers now that span-stripping is done
+passage.gsub!(/PARAGRAPH_BREAK_PLACEHOLDER/, '<span class="pb"></span>') if opts[:paragraphs]
+# Remove leading or trailing whitespace removed
+passage = passage.strip
 
 # If we want footnotes, process each footnote item, simplifying
 if number_footnotes.positive?

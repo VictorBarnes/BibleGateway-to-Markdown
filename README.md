@@ -13,6 +13,7 @@ Optionally it also includes:
 - footnotes
 - cross-references
 - copyright info
+- paragraph break markers
 
 The output is displayed in the terminal and also gets copied to the clipboard.
 
@@ -56,6 +57,7 @@ Option | Option (longer form) | Meaning
 -r | --crossrefs  |  Exclude cross-refs from output
 -t | --test FILENAME  | Pass HTML from FILENAME instead of live lookup. 'reference' must still be given, but will be ignored.
 -v | --version VERSION | Select Bible version to lookup using BibleGateway's abbreviations (default:NET)
+-p | --paragraphs  | Add paragraph break markers for paragraph formatting
 
 ### Writing to Markdown files
 If you want to write to a markdown note in the current directory, then use `bg2md.rb [options] "reference" > notename.md`. (Here the passage _will_ need to be quoted if it contains spaces.) For example this is how I tend to run it:
